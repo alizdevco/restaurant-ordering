@@ -1,0 +1,14 @@
+name: Backend infrastructure
+on: [push, pull_request]
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p restaurant-ci up -d --build --wait --wait-timeout 120
+      - run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/)" = 404
+          docker compose -p restaurant-ci logs backend | grep -F 'Connected to PostgreSQL database: restaurant'
+      - run: docker compose -p restaurant-ci exec -T backend npm test
+      - if: always()
+        run: docker compose -p restaurant-ci down -v

@@ -1,0 +1,48 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  customer
+  staff
+  admin
+}
+
+model User {
+  id       String    @id @default(uuid())
+  phone    String    @unique
+  role     Role      @default(customer)
+  sessions Session[]
+}
+
+model LoginCode {
+  phone    String   @id
+  digest   String?
+  issuedAt DateTime
+  failures Int      @default(0)
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  refreshHash  String   @unique
+  accessKey    String
+  lastActivity DateTime
+}
+
+model AuthLimitEvent {
+  id        BigInt   @id @default(autoincrement())
+  bucket    String
+  expiresAt DateTime
+
+  @@index([bucket, expiresAt])
+  @@index([expiresAt])
+}
