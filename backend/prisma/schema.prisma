@@ -46,3 +46,34 @@ model AuthLimitEvent {
   @@index([bucket, expiresAt])
   @@index([expiresAt])
 }
+
+model Category {
+  id String @id @default(uuid())
+  name String
+  position Int @default(0)
+  items MenuItem[]
+}
+
+model MenuItem {
+  id String @id @default(uuid())
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id])
+  name String
+  description String?
+  imageUrl String?
+  withdrawn Boolean @default(false)
+  position Int @default(0)
+  options MenuOption[]
+  @@index([categoryId])
+}
+
+model MenuOption {
+  id String @id @default(uuid())
+  itemId String
+  item MenuItem @relation(fields: [itemId], references: [id])
+  sizeName String?
+  priceToman Int
+  isAvailable Boolean @default(true)
+  position Int @default(0)
+  @@index([itemId])
+}

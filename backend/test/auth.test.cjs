@@ -50,6 +50,7 @@ test("auth contract on isolated PostgreSQL", async (t) => {
       throw Error("Test API failed to start");
     await delay(100);
   }
+  await t.test("public menu contract", () => require("./menu.cjs")(db, new URL("/menu", base)));
   async function api(path, body, cookies = "", extra = {}) {
     return fetch(base + path, {
       method: path === "me" ? "GET" : "POST",
@@ -125,6 +126,11 @@ test("auth contract on isolated PostgreSQL", async (t) => {
       assert.deepEqual(results.map((r) => r.status).sort(), [200, 401]);
       const success = results.find((r) => r.status === 200);
       first = jar(success);
+      const menuUrl = new URL("/menu", base);
+      const guestMenu = await (await fetch(menuUrl)).json();
+      const signedInMenu = await fetch(menuUrl, { headers: { Cookie: first } });
+      assert.equal(signedInMenu.status, 200);
+      assert.deepEqual(await signedInMenu.json(), guestMenu);
       user = (await success.json()).user;
       assert.equal(user.role, "customer");
       assert.equal(user.phone, phone);
@@ -352,6 +358,9 @@ test("auth contract on isolated PostgreSQL", async (t) => {
           data: { lastActivity: new Date(Date.now() - hours * 3600000) },
         });
         await error(await api("refresh", null, second), 401, "SESSION_EXPIRED");
+        const menu = await fetch(new URL("/menu", base), { headers: { Cookie: second } });
+        assert.equal(menu.status, 200);
+        assert.equal((await menu.json()).categories.length, 2);
       }
       assert.equal((await api("logout", null, second)).status, 204);
     },
