@@ -109,6 +109,19 @@ test("auth contract on isolated PostgreSQL", async (t) => {
     );
     await error(await api("me"), 401, "SESSION_REVOKED");
   });
+  await t.test("cart and checkout", () => require("./cart.cjs")(db,new URL("/",base),() => log));
+  await t.test("purchases, mock settlement and refunds", () => require("./orders.cjs")(db, new URL("/", base), () => log));
+  if (process.env.RUN_POSTMAN === "1") await t.test("Postman cart flow", async () => {
+    const phone = "+989301234560";
+    await api("code/request",{phone});
+    await delay(50);
+    const code = log.split("[mock-sms] "+phone+" ").at(-1).slice(0,6);
+    await require("node:util").promisify(require("node:child_process").execFile)("postman",[
+      "collection","run","../postman/restaurant.postman_collection.json","-e","../postman/local.postman_environment.json",
+      "-i","Verify","-i","Cart","--env-var","baseUrl="+new URL(base).origin,"--env-var","phone="+phone,"--env-var","code="+code,"--env-var","optionId=tea"
+    ]);
+    await db.session.deleteMany({where:{user:{phone}}});
+  });
   let first, second, user;
   await t.test(
     "normalize, cooldown preserves code, atomic concurrent verification",
@@ -192,7 +205,7 @@ test("auth contract on isolated PostgreSQL", async (t) => {
   );
   await t.test("expired access can refresh without signing in", async () => {
     const session = await db.session.findFirst();
-    const expiry = String(Date.now() - 1);
+    const expiry = String(Date.now() - 1000);
     const signature = require("node:crypto")
       .createHmac("sha256", session.accessKey)
       .update(expiry)
@@ -257,7 +270,7 @@ test("auth contract on isolated PostgreSQL", async (t) => {
     "preassigned staff and admin sign in with their existing role",
     async () => {
       for (const role of ["customer", "staff", "admin"]) {
-        const started = Date.now();
+        const serverStart = Date.parse((await fetch(new URL('/',base))).headers.get('date'));
         const expected = await db.user.update({ where, data: { role } });
         await age(60000);
         assert.equal((await issue()).status, 200);
@@ -276,9 +289,10 @@ test("auth contract on isolated PostgreSQL", async (t) => {
             .getSetCookie()
             .find((value) => value.startsWith("access="));
           const expiry = Number(access.split(".")[1]);
-          assert.ok(
-            expiry >= started + lifetime && expiry <= Date.now() + lifetime,
-          );
+          // Both bounds come from the API clock. HTTP Date has whole-second precision.
+          const issuedAt = expiry - lifetime;
+          const responseTime = Date.parse(response.headers.get("date"));
+          assert.ok(issuedAt >= serverStart && issuedAt < responseTime + 1000);
         }
         assert.equal((await api("logout", null, jar(login))).status, 204);
       }

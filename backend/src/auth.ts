@@ -20,19 +20,19 @@ import {
 import { Database } from "./database";
 import { Prisma, Role, Session } from "./generated/prisma/client";
 
-type Response = {
+export type Response = {
   cookie(name: string, value: string, options: object): void;
   clearCookie(name: string, options: object): void;
   setHeader(name: string, value: string): void;
 };
-const options = {
+export const options = {
   httpOnly: true,
   sameSite: "strict",
   path: "/",
   secure: process.env.NODE_ENV === "production",
 };
 const otpKey = process.env.OTP_SECRET ?? randomBytes(32);
-const hash = (value: string) =>
+export const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 const mac = (key: string | Buffer, value: string) =>
   createHmac("sha256", key).update(value).digest("hex");
@@ -63,7 +63,7 @@ function input(body: unknown, verify = false) {
   return { phone, code };
 }
 
-function cookie(header: string | undefined, name: string) {
+export function cookie(header: string | undefined, name: string) {
   return (
     header
       ?.split(";")
@@ -101,6 +101,53 @@ async function reserve(tx: Prisma.TransactionClient, bucket: string, limit: numb
     fail(429, "RATE_LIMITED");
   }
   await tx.authLimitEvent.create({ data: { bucket, expiresAt: new Date(now.getTime() + seconds * 1000) } });
+}
+
+async function currentSession(
+    tx: Prisma.TransactionClient,
+    where: { id: string } | { refreshHash: string },
+  ) {
+    // Lock before checking idle time so concurrent logout and activity are serialized.
+    if ("id" in where)
+      await tx.$queryRaw`SELECT id FROM "Session" WHERE id = ${where.id} FOR UPDATE`;
+    else
+      await tx.$queryRaw`SELECT id FROM "Session" WHERE "refreshHash" = ${where.refreshHash} FOR UPDATE`;
+    const session = await tx.session.findUnique({
+      where,
+      include: { user: true },
+    });
+    if (!session) fail(401, "SESSION_REVOKED");
+    const hours = session.user.role === "customer" ? 24 : 16;
+    if (Date.now() >= session.lastActivity.getTime() + hours * 3600_000)
+      fail(401, "SESSION_EXPIRED");
+    return session;
+  }
+
+export async function accessSession(tx: Prisma.TransactionClient, header: string) {
+    const [id, expiry, signature] = cookie(header, "access").split(".");
+    if (!id || !expiry || !signature)
+      fail(
+        401,
+        cookie(header, "refresh") ? "ACCESS_EXPIRED" : "SESSION_REVOKED",
+      );
+
+      const session = await currentSession(tx, { id });
+      if (
+        !/^\d{13}$/.test(expiry) ||
+        !/^[a-f0-9]{64}$/.test(signature) ||
+        !equal(signature, mac(session.accessKey, expiry))
+      )
+        fail(401, "SESSION_REVOKED");
+      if (Date.now() >= Number(expiry)) fail(401, "ACCESS_EXPIRED");
+      return session;
+}
+
+export async function touchSession(tx: Prisma.TransactionClient, session: Awaited<ReturnType<typeof accessSession>>, header: string, res: Response) {
+  const lastActivity = new Date();
+  await tx.session.update({where:{id:session.id},data:{lastActivity}});
+  const refresh = cookie(header, "refresh");
+  if (session.user.role === "customer" && hash(refresh) === session.refreshHash)
+    res.cookie("refresh", refresh, customerRefreshOptions(lastActivity));
 }
 
 @Injectable()
@@ -210,33 +257,19 @@ export class AuthController {
           lastActivity: new Date(),
         },
       });
-      return { user, session };
+      const token = cookie(header, "cart");
+      if (token && user.role === "customer") {
+        await tx.cart.updateMany({where:{id:hash(token),ownerId:null}, data:{ownerId:user.id}});
+      }
+      const browserCart = token && await tx.cart.findUnique({where:{id:hash(token)}});
+      return { user, session, clearCart: browserCart && browserCart.ownerId !== user.id };
     });
     if (typeof result === "string") fail(401, result);
     res.cookie("refresh", refresh, result.user.role === "customer"
       ? customerRefreshOptions(result.session.lastActivity) : options);
+    if (result.clearCart) res.clearCookie("cart", options);
     setAccess(res, result.session, result.user.role);
     return { user: result.user };
-  }
-
-  private async current(
-    tx: Prisma.TransactionClient,
-    where: { id: string } | { refreshHash: string },
-  ) {
-    // Lock before checking idle time so concurrent logout and activity are serialized.
-    if ("id" in where)
-      await tx.$queryRaw`SELECT id FROM "Session" WHERE id = ${where.id} FOR UPDATE`;
-    else
-      await tx.$queryRaw`SELECT id FROM "Session" WHERE "refreshHash" = ${where.refreshHash} FOR UPDATE`;
-    const session = await tx.session.findUnique({
-      where,
-      include: { user: true },
-    });
-    if (!session) fail(401, "SESSION_REVOKED");
-    const hours = session.user.role === "customer" ? 24 : 16;
-    if (Date.now() >= session.lastActivity.getTime() + hours * 3600_000)
-      fail(401, "SESSION_EXPIRED");
-    return session;
   }
 
   @Get("me")
@@ -247,31 +280,9 @@ export class AuthController {
   ) {
     if (activity !== undefined && activity !== "1")
       fail(400, "INVALID_INPUT", "X-User-Activity");
-    const [id, expiry, signature] = cookie(header, "access").split(".");
-    if (!id || !expiry || !signature)
-      fail(
-        401,
-        cookie(header, "refresh") ? "ACCESS_EXPIRED" : "SESSION_REVOKED",
-      );
     return this.db.$transaction(async (tx) => {
-      const session = await this.current(tx, { id });
-      if (
-        !/^\d{13}$/.test(expiry) ||
-        !/^[a-f0-9]{64}$/.test(signature) ||
-        !equal(signature, mac(session.accessKey, expiry))
-      )
-        fail(401, "SESSION_REVOKED");
-      if (Date.now() >= Number(expiry)) fail(401, "ACCESS_EXPIRED");
-      if (activity) {
-        const lastActivity = new Date();
-        await tx.session.update({
-          where: { id },
-          data: { lastActivity },
-        });
-        const refresh = cookie(header, "refresh");
-        if (session.user.role === "customer" && hash(refresh) === session.refreshHash)
-          res.cookie("refresh", refresh, customerRefreshOptions(lastActivity));
-      }
+      const session = await accessSession(tx, header);
+      if (activity) await touchSession(tx,session,header,res);
       return { user: session.user };
     });
   }
@@ -283,7 +294,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const session = await this.db.$transaction((tx) =>
-      this.current(tx, { refreshHash: hash(cookie(header, "refresh")) }),
+      currentSession(tx, { refreshHash: hash(cookie(header, "refresh")) }),
     );
     if (session.user.role === "customer")
       res.cookie("refresh", cookie(header, "refresh"), customerRefreshOptions(session.lastActivity));
@@ -296,9 +307,17 @@ export class AuthController {
     @Headers("cookie") header: string,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await this.db.session.deleteMany({
-      where: { refreshHash: hash(cookie(header, "refresh")) },
+    const token = cookie(header, "cart");
+    await this.db.$transaction(async tx => {
+      const refreshHash = hash(cookie(header, "refresh"));
+      const session = await tx.session.findUnique({where:{refreshHash}});
+      await tx.session.deleteMany({where:{refreshHash}});
+      if (token) {
+        // Logout also ends this browser cart when its session cookie has expired.
+        await tx.cart.deleteMany({where:{id:hash(token), ...(session ? {ownerId:session.userId} : {})}});
+      }
     });
+    if (token) res.clearCookie("cart", options);
     res.clearCookie("access", options);
     res.clearCookie("refresh", options);
   }

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma/client';
+import { Prisma, PrismaClient } from './generated/prisma/client';
 
 @Injectable()
 export class Database extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -19,6 +19,23 @@ export class Database extends PrismaClient implements OnModuleInit, OnModuleDest
 
   async onModuleDestroy() {
     await this.$disconnect();
+  }
+
+  async serial<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.$transaction(work, { isolationLevel: "Serializable" });
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && attempt < 4) {
+          // Raw SELECT ... FOR UPDATE reports the PostgreSQL SQLSTATE through P2010.
+          const adapter = error.meta?.driverAdapterError as { cause?: { originalCode?: string } } | undefined;
+          const sqlState = adapter?.cause?.originalCode ?? error.meta?.code;
+          const retryableLock = error.code === "P2010" && (sqlState === "40001" || sqlState === "40P01");
+          if (error.code === "P2034" || retryableLock) continue;
+        }
+        throw error;
+      }
+    }
   }
 }
 
