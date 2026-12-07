@@ -21,6 +21,7 @@ model User {
   role     Role      @default(customer)
   sessions Session[]
   carts Cart[]
+  purchases Purchase[]
   purchaseProfile PurchaseProfile?
 }
 
@@ -122,4 +123,57 @@ model OpeningHours {
   weekday Int @id
   startMinute Int
   endMinute Int
+}
+
+enum PurchaseStatus {
+  awaitingPayment
+  processing
+  completed
+  expired
+  failed
+  abandoned
+}
+
+enum OrderStatus {
+  pending
+  preparing
+  cancelled
+  rejected
+}
+
+enum RefundStatus {
+  none
+  pending
+  refunded
+}
+
+model Purchase {
+  id String @id
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  // Keep the purchase retrievable even when logout deletes the browser cart.
+  cartId String
+  lockedCartId String? @unique
+  status PurchaseStatus
+  snapshot Json
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  mockSuccess Boolean?
+  resultAt DateTime?
+  order Order?
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@index([status, resultAt])
+}
+
+model Order {
+  id String @id @default(uuid())
+  purchaseId String @unique
+  purchase Purchase @relation(fields: [purchaseId], references: [id])
+  createdAt DateTime @default(now())
+  status OrderStatus @default(pending)
+  reason String?
+  refundStatus RefundStatus @default(none)
+  refundDueAt DateTime?
+  @@index([refundStatus, refundDueAt])
 }

@@ -110,6 +110,7 @@ test("auth contract on isolated PostgreSQL", async (t) => {
     await error(await api("me"), 401, "SESSION_REVOKED");
   });
   await t.test("cart and checkout", () => require("./cart.cjs")(db,new URL("/",base),() => log));
+  await t.test("purchases, mock settlement and refunds", () => require("./orders.cjs")(db, new URL("/", base), () => log));
   if (process.env.RUN_POSTMAN === "1") await t.test("Postman cart flow", async () => {
     const phone = "+989301234560";
     await api("code/request",{phone});

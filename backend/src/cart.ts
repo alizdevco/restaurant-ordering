@@ -13,6 +13,7 @@ import {
 import { randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { Database } from "./database";
+import { checkPaymentLock, snapshot } from "./payments";
 import {
   accessSession,
   touchSession,
@@ -296,6 +297,7 @@ export class CartController {
                 data: { ownerId: session.userId },
               });
             let fresh: string | undefined;
+            if (cart && activity) await checkPaymentLock(tx, cart.id);
             const value = await work(tx, cart, () => {
               fresh = randomBytes(32).toString("hex");
               return tx.cart.create({
@@ -314,7 +316,16 @@ export class CartController {
 
   @Get()
   get(@Headers("cookie") h: string, @Res({ passthrough: true }) res: Response) {
-    return this.withCart(h, res, false, false, (tx, cart) => cartState(tx, cart));
+    return this.withCart(h, res, false, false, async (tx, cart) => {
+      if (cart) {
+        const active = await tx.purchase.findUnique({ where: { lockedCartId: cart.id } });
+        if (active && (active.status === "processing" || active.expiresAt!.getTime() > Date.now())) {
+          const { items, subtotalToman } = snapshot(active);
+          return { version: cart.version, items, subtotalToman };
+        }
+      }
+      return cartState(tx, cart);
+    });
   }
 
   @Put("items/:optionId")
