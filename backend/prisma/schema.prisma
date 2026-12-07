@@ -20,6 +20,8 @@ model User {
   phone    String    @unique
   role     Role      @default(customer)
   sessions Session[]
+  carts Cart[]
+  purchaseProfile PurchaseProfile?
 }
 
 model LoginCode {
@@ -68,6 +70,7 @@ model MenuItem {
 }
 
 model MenuOption {
+  cartLots CartLot[]
   id String @id @default(uuid())
   itemId String
   item MenuItem @relation(fields: [itemId], references: [id])
@@ -76,4 +79,47 @@ model MenuOption {
   isAvailable Boolean @default(true)
   position Int @default(0)
   @@index([itemId])
+}
+model Cart {
+  id String @id
+  ownerId String?
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  version Int @default(0)
+  draft Json @default("{}")
+  review Json?
+  lots CartLot[]
+}
+model CartLot {
+  id Int @id @default(autoincrement())
+  cartId String
+  cart Cart @relation(fields:[cartId], references:[id], onDelete:Cascade)
+  optionId String
+  option MenuOption @relation(fields:[optionId], references:[id])
+  quantity Int
+  original Int
+  accepted Int
+  addedAt DateTime @default(now())
+  @@index([cartId, optionId])
+}
+model PurchaseProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  details Json
+}
+model Neighborhood {
+  id String @id
+  name String
+  covered Boolean @default(true)
+}
+model DeliveryPolicy {
+  id Int @id
+  fee Int
+  manualOpen Boolean?
+  pickup Boolean @default(true)
+  courier Boolean @default(true)
+}
+model OpeningHours {
+  weekday Int @id
+  startMinute Int
+  endMinute Int
 }

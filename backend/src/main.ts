@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AuthController, MockSms } from "./auth";
+import { CartController } from "./cart";
 import { MenuController } from "./menu";
 import { Database } from "./database";
 
@@ -31,7 +32,7 @@ class ApiErrors implements ExceptionFilter {
   }
 }
 @Module({
-  controllers: [AuthController, MenuController],
+  controllers: [AuthController, MenuController, CartController],
   providers: [Database, MockSms],
 })
 class AppModule {}
@@ -44,7 +45,7 @@ async function bootstrap() {
   const origin = process.env.FRONTEND_ORIGIN ?? "http://localhost:3001";
   const app = await NestFactory.create(AppModule);
   app.use(
-    ["/auth"],
+    ["/auth","/cart"],
     (req: { headers: { origin?: string } }, res: any, next: () => void) => {
       res.setHeader("Cache-Control", "no-store");
       if (req.headers.origin && req.headers.origin !== origin)
