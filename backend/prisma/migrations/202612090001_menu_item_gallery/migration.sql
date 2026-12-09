@@ -1,0 +1,2 @@
+ALTER TABLE "MenuItem"
+ADD COLUMN "additionalImageUrls" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
