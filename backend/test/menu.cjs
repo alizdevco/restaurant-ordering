@@ -14,7 +14,16 @@ module.exports = async function checkMenu(db, url) {
   });
   await db.menuItem.createMany({
     data: [
-      { id: "z", categoryId: "a", name: "Pizza" },
+      {
+        id: "z",
+        categoryId: "a",
+        name: "Pizza",
+        imageUrl: "https://example.test/pizza.jpg",
+        additionalImageUrls: [
+          "https://example.test/pizza-slice.jpg",
+          "https://example.test/pizza-crust.jpg",
+        ],
+      },
       { id: "x", categoryId: "a", name: "Tea" },
       { id: "y", categoryId: "b", name: "Water" },
       { id: "old", categoryId: "hidden", name: "Old", withdrawn: true },
@@ -41,6 +50,12 @@ module.exports = async function checkMenu(db, url) {
     ["a", "b"],
   );
   const [tea, pizza] = result.categories[0].items;
+  assert.deepEqual((await db.menuItem.findUnique({ where: { id: "x" } })).additionalImageUrls, []);
+  assert.deepEqual((await db.menuItem.findUnique({ where: { id: "z" } })).additionalImageUrls, [
+    "https://example.test/pizza-slice.jpg",
+    "https://example.test/pizza-crust.jpg",
+  ]);
+  assert.equal(pizza.imageUrl, "https://example.test/pizza.jpg");
   assert.deepEqual(tea, {
     id: "x",
     name: "Tea",
