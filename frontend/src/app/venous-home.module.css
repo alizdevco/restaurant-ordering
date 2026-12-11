@@ -1,0 +1,37 @@
+:global(body):has(.home) {
+  margin: 0;
+  background-color: var(--color-venous-cream);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.home) {
+    scroll-behavior: smooth;
+  }
+}
+
+.home {
+  --venous-header-height: 4rem;
+  --venous-hero-screen: max(100svh, 27rem);
+  --venous-hero-travel: calc(var(--venous-hero-screen) / 2);
+
+  color: var(--color-venous-ink);
+}
+
+@media (min-width: 48rem) {
+  .home {
+    --venous-header-height: 5rem;
+    --venous-hero-travel: var(--venous-hero-screen);
+  }
+}
+
+.home :where(main, section)[id] {
+  scroll-margin-block-start: var(
+    --venous-anchor-offset,
+    var(--venous-header-height)
+  );
+}
+
+.home a:focus-visible {
+  outline: 2px solid var(--venous-focus-color, currentColor);
+  outline-offset: 3px;
+}

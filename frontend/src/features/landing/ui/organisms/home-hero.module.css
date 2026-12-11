@@ -1,0 +1,94 @@
+.hero {
+  --frame-scale: 0.75;
+}
+
+.scene {
+  block-size: var(--venous-hero-screen);
+}
+
+.frame {
+  border-radius: 0.75rem;
+  transform: scale(var(--frame-scale));
+}
+
+.opening {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    --frame-scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
+    .hero {
+      min-block-size: calc(var(--venous-hero-screen) + var(--venous-hero-travel));
+    }
+
+    .scene {
+      position: sticky;
+      inset-block-start: 0;
+    }
+
+    .frame {
+      animation: expand-frame cubic-bezier(0.25, 0.57, 0.38, 1) both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--venous-hero-travel);
+    }
+
+    .opening {
+      display: grid;
+      animation: fade-opening ease-out both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px calc(var(--venous-hero-travel) * 0.37);
+    }
+
+    .identity,
+    .action {
+      animation: show-identity linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(var(--venous-hero-travel) * 0.43) var(--venous-hero-travel);
+    }
+
+    .action {
+      animation-name: show-action;
+    }
+
+    .action:focus-visible {
+      animation: none;
+    }
+  }
+}
+
+@keyframes expand-frame {
+  to {
+    border-radius: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-opening {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes show-identity {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes show-action {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
