@@ -1,0 +1,19 @@
+@media (width < 48rem) {
+  .rail {
+    scrollbar-width: thin;
+    scrollbar-color: #bd8f7a color-mix(in srgb, var(--color-venous-line) 32%, transparent);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .rail { scrollbar-width: auto; scrollbar-color: auto; }
+    .rail::-webkit-scrollbar { height: 4px; }
+    .rail::-webkit-scrollbar-track {
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--color-venous-line) 32%, transparent);
+    }
+    .rail::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background-color: #bd8f7a;
+    }
+    .rail::-webkit-scrollbar-button { display: none; }
+  }
+}

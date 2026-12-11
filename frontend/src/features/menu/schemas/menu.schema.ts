@@ -22,3 +22,5 @@ const menuCategorySchema = z.object({
 export const getMenuResponseSchema = z.object({
   categories: z.array(menuCategorySchema),
 });
+
+export type MenuItem = z.infer<typeof menuItemSchema>;

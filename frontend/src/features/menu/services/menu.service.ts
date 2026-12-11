@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { getMenuResponseSchema } from "../schemas/menu.schema";
 const apiErrorBodySchema = z.object({ code: z.string().min(1) });
@@ -19,7 +20,10 @@ export async function getMenu() {
   const url = new URL("/menu", baseUrl);
   let response: Response;
   try {
-    response = await fetch(url, { cache: "no-store" });
+    response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
   } catch (cause) {
     throw new ApiError(null, "NETWORK_ERROR", { cause });
   }
@@ -29,6 +33,14 @@ export async function getMenu() {
     const code = parsedError.success ? parsedError.data.code : "HTTP_ERROR";
     throw new ApiError(response.status, code);
   }
-  const data: unknown = await response.json();
-  return getMenuResponseSchema.parse(data);
+  const data: unknown = await response.json().catch((cause) => {
+    throw new ApiError(response.status, "INVALID_RESPONSE", { cause });
+  });
+  const menu = getMenuResponseSchema.safeParse(data);
+  if (!menu.success) {
+    throw new ApiError(response.status, "INVALID_RESPONSE", {
+      cause: menu.error,
+    });
+  }
+  return menu.data;
 }
