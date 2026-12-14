@@ -1,7 +1,6 @@
 "use client";
 
 import { catchError, type ErrorInfo } from "next/error";
-
 function MenuError(_props: object, { retry }: ErrorInfo) {
   return (
     <section
@@ -17,7 +16,6 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
         >
           منوی ونوس
         </h2>
-
         <div className="mt-10 grid size-16 place-items-center rounded-full bg-venous-cream text-venous-red">
           <svg
             aria-hidden="true"
@@ -32,7 +30,6 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
             <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 10V7.5M10.5 7.5h3M5 20h14" />
           </svg>
         </div>
-
         <div role="alert">
           <p className="mt-5 mb-0 text-xl font-extrabold text-venous-ink md:text-2xl">
             منو فعلاً در دسترس نیست
@@ -41,7 +38,6 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
             چند لحظه‌ی دیگر دوباره امتحان کنید.
           </p>
         </div>
-
         <button
           type="button"
           onClick={retry}

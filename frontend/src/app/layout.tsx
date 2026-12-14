@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-
 import "./globals.css";
-
 const vazirmatn = localFont({
   src: "./fonts/vazirmatn.woff2",
   weight: "100 900",

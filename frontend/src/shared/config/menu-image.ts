@@ -1,6 +1,5 @@
 const venuePhotoOrigin = "https://kababvenous1.menusaz.com";
 const venuePhotoPath = "/Media_folder/1487/";
-
 export const menuImagePattern = new URL(
   `${venuePhotoPath}**`,
   venuePhotoOrigin,
@@ -16,6 +15,5 @@ export function getMenuImage(imageUrl: string | null) {
     url.origin === venuePhotoOrigin &&
     url.pathname.startsWith(venuePhotoPath) &&
     !url.search;
-
   return { src: url.href, unoptimized: !optimize };
 }

@@ -13,7 +13,9 @@ const nastaliq = localFont({
 export function MenuHeader() {
   return (
     <div className="mx-auto box-border grid min-h-27 max-w-[90rem] place-items-center px-venous-gutter py-2 md:min-h-33">
-      <h2 id="menu-title" className="sr-only">منوی ونوس</h2>
+      <h2 id="menu-title" className="sr-only">
+        منوی ونوس
+      </h2>
       <div
         aria-hidden="true"
         className="relative grid h-24 w-52 place-items-center text-venous-ink md:h-28 md:w-62"
