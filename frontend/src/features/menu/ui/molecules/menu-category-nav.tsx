@@ -81,7 +81,7 @@ export function MenuCategoryNav({ links }: { links: readonly CategoryLink[] }) {
     >
       <div
         ref={railRef}
-        className={`${styles.rail} mx-auto box-border h-full overflow-x-auto overscroll-x-contain border-0 border-b border-solid border-venous-line/70 bg-venous-paper [scrollbar-width:thin] [scrollbar-color:var(--color-venous-line)_transparent]`}
+        className={`${styles.rail} mx-auto box-border h-full overflow-x-auto overscroll-x-contain border-0 border-b border-solid border-venous-line/70 bg-venous-surface [scrollbar-width:thin] [scrollbar-color:var(--color-venous-line)_transparent]`}
       >
         <ul
           className="m-0 box-border flex h-full w-max min-w-full list-none items-stretch justify-between gap-5 p-1 sm:gap-6"
@@ -92,7 +92,7 @@ export function MenuCategoryNav({ links }: { links: readonly CategoryLink[] }) {
               <a
                 href={`#${encodeURIComponent(id)}`}
                 aria-current={id === activeId ? "location" : undefined}
-                className="relative flex h-full min-h-11 min-w-13 flex-col items-center justify-center gap-1.5 px-0.5 pb-1 text-center text-sm whitespace-nowrap font-bold text-venous-muted no-underline hover:text-venous-red focus-visible:text-venous-red aria-[current=location]:text-venous-red motion-safe:transition-colors md:after:absolute md:after:bottom-0 md:after:left-1/2 md:after:h-0.5 md:after:w-6 md:after:-translate-x-1/2 md:aria-[current=location]:after:bg-venous-red"
+                className="relative flex h-full min-h-11 min-w-13 flex-col items-center justify-center gap-1.5 px-0.5 pb-1 text-center text-sm whitespace-nowrap font-bold text-venous-muted no-underline hover:text-venous-accent focus-visible:text-venous-accent aria-[current=location]:text-venous-accent motion-safe:transition-colors after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 aria-[current=location]:after:bg-venous-indicator"
               >
                 <svg
                   aria-hidden="true"

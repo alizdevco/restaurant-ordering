@@ -1,30 +1,20 @@
-.hero {
-  --frame-scale: 0.75;
-}
-
 .scene {
   block-size: var(--venous-hero-screen);
-}
-
-.frame {
-  border-radius: 0.75rem;
-  transform: scale(var(--frame-scale));
 }
 
 .opening {
   display: none;
 }
 
-@media (min-width: 48rem) {
-  .hero {
-    --frame-scale: 0.6;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
+  :global([data-intro]) .frame img {
+    animation: settle 900ms 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
   @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
     .hero {
-      min-block-size: calc(var(--venous-hero-screen) + var(--venous-hero-travel));
+      --travel: 66svh;
+      min-block-size: calc(var(--venous-hero-screen) + var(--travel));
     }
 
     .scene {
@@ -32,63 +22,65 @@
       inset-block-start: 0;
     }
 
-    .frame {
-      animation: expand-frame cubic-bezier(0.25, 0.57, 0.38, 1) both;
+    .frame,
+    .opening,
+    .identity {
+      animation: expand-frame linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0px var(--venous-hero-travel);
+      animation-range: 0px var(--travel);
+    }
+
+    .frame {
+      border-radius: 0.75rem;
     }
 
     .opening {
       display: grid;
-      animation: fade-opening ease-out both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px calc(var(--venous-hero-travel) * 0.37);
+      animation-name: fade-opening;
+      animation-range: 12svh 36svh;
     }
 
-    .identity,
-    .action {
-      animation: show-identity linear both;
-      animation-timeline: scroll(root block);
-      animation-range: calc(var(--venous-hero-travel) * 0.43) var(--venous-hero-travel);
+    :global([data-intro]) .opening span {
+      animation: rise 500ms 420ms ease-out backwards;
     }
 
-    .action {
-      animation-name: show-action;
+    :global([data-intro]) .opening span + span {
+      animation-delay: 540ms;
     }
 
-    .action:focus-visible {
-      animation: none;
+    .identity {
+      animation-name: show-identity;
+      animation-range: 32svh 56svh;
     }
   }
 }
 
+@keyframes settle {
+  from { transform: scale(1.06); }
+}
+
 @keyframes expand-frame {
-  to {
-    border-radius: 0;
-    transform: scale(1);
+  from { transform: scale(0.8); }
+  to { transform: scale(1); }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
 @keyframes fade-opening {
   to {
     opacity: 0;
+    transform: translateY(-28px);
   }
 }
 
 @keyframes show-identity {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes show-action {
-  from {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  to {
-    opacity: 1;
-    visibility: visible;
+    transform: translateY(18px);
   }
 }

@@ -1,36 +1,22 @@
-import Image from "next/image";
+import { DishPhoto } from "../atoms/dish-photo";
 
 import { getMenuImage } from "@/shared/config/menu-image";
 
 import type { MenuItem } from "../../schemas/menu.schema";
-import { DishAddButton } from "../atoms/dish-add-button";
+import { DishCartControl } from "./dish-cart-control";
 
 const formatToman = new Intl.NumberFormat("fa-IR");
 
-export function MenuDishCard({
-  name,
-  description,
-  imageUrl,
-  options,
-}: MenuItem) {
+export function MenuDishCard(dish: MenuItem) {
+  const { name, description, imageUrl, options } = dish;
   const photo = getMenuImage(imageUrl);
 
   return (
     <li
-      className={`flex min-w-0 flex-col gap-4 border border-solid border-venous-line bg-venous-paper p-4 md:grid md:items-stretch md:gap-x-5 md:p-5 ${photo ? "md:grid-cols-[auto_minmax(0,1fr)]" : "md:grid-cols-1"}`}
+      className={`flex min-w-0 flex-col gap-3 overflow-hidden rounded-lg border border-solid border-venous-gold/40 bg-white md:grid md:items-stretch md:gap-0 ${photo ? "md:grid-cols-[auto_minmax(0,1fr)]" : "md:grid-cols-1"}`}
     >
-      {photo && (
-        <div className="relative h-40 w-full shrink-0 overflow-hidden bg-venous-cream md:h-36 md:w-36 xl:h-40 xl:w-40">
-          <Image
-            {...photo}
-            fill
-            alt=""
-            sizes="(min-width: 80rem) 160px, (min-width: 48rem) 144px, 85vw"
-            className="object-cover mix-blend-multiply"
-          />
-        </div>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {photo && <DishPhoto photo={photo} />}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 px-4 pb-4 first:pt-4 md:p-5">
         <div>
           <h4 className="m-0 text-lg leading-snug font-extrabold md:text-xl">
             {name}
@@ -51,7 +37,7 @@ export function MenuDishCard({
                 {option.sizeName && (
                   <span className="text-sm">{option.sizeName}</span>
                 )}
-                <span className="whitespace-nowrap text-venous-red">
+                <span className="whitespace-nowrap text-venous-accent">
                   <bdi className="font-bold tabular-nums">
                     {formatToman.format(option.priceToman)}
                   </bdi>{" "}
@@ -65,7 +51,7 @@ export function MenuDishCard({
               </li>
             ))}
           </ul>
-          <DishAddButton dishName={name} />
+          <DishCartControl dish={dish} />
         </div>
       </div>
     </li>

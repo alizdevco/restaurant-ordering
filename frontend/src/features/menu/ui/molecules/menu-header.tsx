@@ -22,7 +22,7 @@ export function MenuHeader() {
       >
         <svg
           viewBox="0 0 248 112"
-          className="pointer-events-none absolute inset-0 size-full text-venous-orange"
+          className="pointer-events-none absolute inset-0 size-full text-venous-coral"
           fill="none"
         >
           <path
@@ -45,7 +45,7 @@ export function MenuHeader() {
         >
           ونوس
         </span>
-        <span className="absolute top-[4%] right-[14%] grid size-8 place-items-center rounded-full bg-venous-paper md:size-10">
+        <span className="absolute top-[4%] right-[14%] grid size-8 place-items-center rounded-full bg-venous-surface md:size-10">
           <VenousMark className="size-6 object-contain md:size-8" />
         </span>
       </div>

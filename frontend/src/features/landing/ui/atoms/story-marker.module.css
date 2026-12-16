@@ -1,0 +1,31 @@
+/* Each chapter owns the segment from its dot to the next chapter. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+    .track {
+      view-timeline: --chapter block;
+      view-timeline-inset: 49% 49%;
+    }
+
+    .fill {
+      animation: draw linear both;
+      animation-timeline: --chapter;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .dot {
+      animation: mark linear both;
+      animation-timeline: --chapter;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes mark {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}

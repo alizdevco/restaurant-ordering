@@ -1,20 +1,51 @@
+.toggleIcon {
+  display: grid;
+  gap: 4.5px;
+  width: 18px;
+}
+
+.toggleIcon span {
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+button[aria-expanded="true"] .toggleIcon span:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+
+button[aria-expanded="true"] .toggleIcon span:nth-child(2) {
+  opacity: 0;
+}
+
+button[aria-expanded="true"] .toggleIcon span:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.panel svg {
+  width: 18px;
+  color: var(--color-venous-accent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .toggleIcon span {
+    transition: transform 240ms ease, opacity 160ms ease;
+  }
+
   .panel {
+    clip-path: inset(0 round 0 0 1rem 1rem);
     transition:
-      opacity 200ms ease,
-      transform 200ms ease,
-      display 200ms allow-discrete;
+      clip-path 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 280ms allow-discrete;
   }
 
   .panel[hidden] {
-    opacity: 0;
-    transform: translateY(-0.375rem);
+    clip-path: inset(0 0 100%);
   }
 
   @starting-style {
     .panel:not([hidden]) {
-      opacity: 0;
-      transform: translateY(-0.375rem);
+      clip-path: inset(0 0 100%);
     }
   }
 }

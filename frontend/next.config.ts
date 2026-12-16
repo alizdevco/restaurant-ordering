@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 import { menuImagePattern } from "./src/shared/config/menu-image";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: ["10.245.201.216"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

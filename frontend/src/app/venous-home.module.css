@@ -1,6 +1,6 @@
 :global(body):has(.home) {
   margin: 0;
-  background-color: var(--color-venous-cream);
+  background-color: var(--color-venous-surface);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -10,17 +10,17 @@
 }
 
 .home {
-  --venous-header-height: 4rem;
+  --venous-nav-gap: 0.875rem;
+  --venous-nav-height: 3.5rem;
+  --venous-header-height: calc(var(--venous-nav-height) + 2 * var(--venous-nav-gap));
   --venous-hero-screen: max(100svh, 27rem);
-  --venous-hero-travel: calc(var(--venous-hero-screen) / 2);
 
   color: var(--color-venous-ink);
 }
 
 @media (min-width: 48rem) {
   .home {
-    --venous-header-height: 5rem;
-    --venous-hero-travel: var(--venous-hero-screen);
+    --venous-nav-height: 4.25rem;
   }
 }
 

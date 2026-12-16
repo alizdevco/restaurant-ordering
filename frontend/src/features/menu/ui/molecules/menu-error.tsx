@@ -7,7 +7,7 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
       id="menu"
       aria-labelledby="menu-title"
       tabIndex={-1}
-      className="border-0 border-y border-solid border-venous-line bg-venous-paper"
+      className="border-0 border-y border-solid border-venous-line bg-venous-surface"
     >
       <div className="mx-auto flex max-w-[40rem] flex-col items-center px-venous-gutter py-12 text-center md:py-16">
         <h2
@@ -16,7 +16,7 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
         >
           منوی ونوس
         </h2>
-        <div className="mt-10 grid size-16 place-items-center rounded-full bg-venous-cream text-venous-red">
+        <div className="mt-10 grid size-16 place-items-center rounded-full bg-venous-cream text-venous-accent">
           <svg
             aria-hidden="true"
             className="size-8"
@@ -41,7 +41,7 @@ function MenuError(_props: object, { retry }: ErrorInfo) {
         <button
           type="button"
           onClick={retry}
-          className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center border-0 bg-venous-red px-8 py-2.5 text-sm font-bold text-venous-paper [font-family:inherit] hover:bg-venous-deep-red focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-venous-red motion-safe:transition-colors"
+          className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center border-0 bg-venous-accent px-8 py-2.5 text-sm font-bold text-venous-paper [font-family:inherit] hover:bg-venous-muted focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-venous-accent motion-safe:transition-colors"
         >
           تلاش دوباره
         </button>

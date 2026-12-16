@@ -1,3 +1,4 @@
+import { FloatingCart } from "@/features/cart/ui/floating-cart";
 import type { MenuItem } from "../../schemas/menu.schema";
 import { MenuCategoryNav } from "../molecules/menu-category-nav";
 import { MenuDishCard } from "../molecules/menu-dish-card";
@@ -17,7 +18,7 @@ export function MenuPreview({
       id="menu"
       aria-labelledby="menu-title"
       tabIndex={-1}
-      className="border-0 border-y border-solid border-venous-line bg-venous-paper [--menu-category-bar-height:5.25rem] md:[--menu-category-bar-height:5.75rem]"
+      className="border-0 border-y border-solid border-venous-line bg-venous-surface [--menu-category-bar-height:5.25rem] md:[--menu-category-bar-height:5.75rem]"
     >
       <MenuHeader />
       <MenuContent categories={categories} />
@@ -71,6 +72,7 @@ function MenuContent({ categories }: { categories: readonly MenuCategory[] }) {
           </section>
         ))}
       </div>
+      <FloatingCart />
     </>
   );
 }

@@ -1,0 +1,33 @@
+.stage {
+  background: linear-gradient(to bottom, var(--color-venous-cream) 58%, white 58%);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  width: 10rem;
+  height: 2rem;
+  bottom: calc(50% - 5rem);
+  background: radial-gradient(ellipse, rgb(64 32 12 / 21%), transparent 70%);
+}
+
+.plate {
+  mix-blend-mode: multiply;
+  filter: contrast(1.22) brightness(1.06);
+  mask-image:
+    linear-gradient(to right, transparent, black 6%, black 94%, transparent),
+    linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  mask-composite: intersect;
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    background: linear-gradient(to left, var(--color-venous-cream) 60%, white 60%);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plate { transition: transform 280ms ease-out; }
+  .stage:hover .plate { transform: scale(1.04); }
+}

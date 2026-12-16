@@ -1,0 +1,17 @@
+.bar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:global(html):has(.bar) {
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: arrive 200ms ease-out;
+  }
+}
+
+@keyframes arrive {
+  from { transform: translateY(100%); }
+}

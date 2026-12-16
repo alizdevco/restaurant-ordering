@@ -1,0 +1,131 @@
+:global(html):has(.sheet[open]) { overflow: hidden; }
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 96dvh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 12px 12px 0 0;
+  background: var(--color-venous-surface);
+  color: var(--color-venous-ink);
+  pointer-events: auto;
+  overscroll-behavior: contain;
+  --offset: 100%;
+}
+.sheet::backdrop { background: rgb(0 0 0 / 50%); }
+.sheet :is(button,input) { font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+.sheet button:enabled { cursor: pointer; }
+.sheet :focus-visible { outline: 2px solid var(--color-venous-accent); outline-offset: 3px; }
+.sheet p { margin: .5rem 0; line-height: 1.9; font-size: .925rem; }
+.sheet input:focus-visible { outline: none; }
+.nameInput {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: .25rem;
+  padding-inline: .875rem;
+  color: var(--color-venous-ink);
+  background: white;
+  border: 1px solid var(--color-venous-gold);
+  border-radius: .375rem;
+}
+.sheet .nameInput:focus-visible {
+  outline: 2px solid var(--color-venous-accent);
+  outline-offset: 1px;
+}
+.sheet input[type="tel"]:focus { border-color: var(--color-venous-accent); }
+.activeDigit { border-color: var(--color-venous-gold); }
+:focus-within > .activeDigit { border-color: var(--color-venous-accent); }
+.layout { position: relative; }
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .75rem;
+  background: #983623;
+  color: #fff3d8;
+  min-height: 110px;
+}
+.masthead span { background-color: currentColor; }
+.masthead::before, .masthead::after {
+  content: "";
+  align-self: stretch;
+  background: url("/venous/login-sprig.svg") center bottom / contain no-repeat;
+}
+.masthead::before { transform: scaleX(-1); }
+.panel {
+  padding: 1.5rem clamp(1.25rem, 8vw, 2.75rem) calc(1.5rem + env(safe-area-inset-bottom));
+  text-align: start;
+  background: #fffaf1;
+}
+.panel p { color: var(--color-venous-muted); }
+.panel p[role="alert"] { color: var(--color-venous-accent); }
+.panel input[type="tel"] { caret-color: var(--color-venous-accent); }
+.panel input[type="tel"]:focus { border-width: 2px; padding-inline: 15px; }
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #fff3d8;
+}
+.sheet .close:focus-visible { outline-color: currentColor; outline-offset: -5px; }
+.close:hover { color: #ffd08b; }
+@media (min-width: 40rem) {
+  .sheet {
+    inset: 0;
+    width: 460px;
+    margin: auto;
+    border-radius: 12px;
+    --offset: 12px;
+  }
+  .masthead { min-height: 142px; }
+  .panel { padding-block: 2rem; }
+}
+@media (max-height: 540px) {
+  .masthead { min-height: 56px; }
+  .masthead > div { display: flex; gap: .5rem; align-items: center; }
+  .masthead span { width: 30px; height: 30px; }
+  .panel { padding-block: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: enter 250ms ease-out; }
+  .sheet form { animation: swap 160ms ease-out; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(var(--offset)); } }
+@keyframes swap { from { opacity: 0; transform: translateY(5px); } }
+
+.sheet.account { border-radius: 22px 22px 0 0; background: white; }
+.account textarea { font: inherit; box-sizing: border-box; padding: .75rem; resize: vertical; }
+.account button { color: inherit; }
+.account button[data-primary] { background: var(--color-venous-accent); color: white; }
+.account button[data-accent] { color: var(--color-venous-accent); }
+@media (min-width:40rem) { .sheet.account { width:440px; border-radius:20px; } }
+
+
+.sheet.account:has(.profile) { background:#fffbf5; }
+.profile {
+  margin:-.5rem -1.25rem 0;
+  padding:.5rem 1.25rem 0;
+  color:#fffaf0;
+  background:linear-gradient(90deg, #92351fb8, #92351ff5 54%, #92351fb0),url("/venous/login-sprig.svg") left bottom / auto 88% no-repeat,#94361f;
+}
+.shortcuts { display:grid; grid-template-columns:repeat(3,1fr); margin:1.1rem -.5rem; }
+.shortcuts button {
+  display:grid; justify-items:center; gap:4px;
+  padding:4px 0; background:none; border:none; font-size:clamp(.75rem,3.55vw,.88rem);
+}
+.shortcuts button+button { border-inline-start:1px solid var(--color-venous-line); }
+.shortcuts small { color:var(--color-venous-muted); font-size:.75rem; }
+.shortcuts button:hover strong { color:var(--color-venous-accent); }
+@media(min-width:40rem){ .profile { margin:-1rem -1.5rem 0; padding:1rem 1.5rem 0; } }

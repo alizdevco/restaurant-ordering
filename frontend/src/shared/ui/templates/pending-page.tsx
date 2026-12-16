@@ -7,7 +7,7 @@ export function PendingPage({ title }: { title: string }) {
       <p className="mt-3 mb-5 text-venous-muted">
         این بخش در حال آماده‌سازی است.
       </p>
-      <Link href="/" className="text-venous-red underline-offset-4">
+      <Link href="/" className="text-venous-accent underline-offset-4">
         بازگشت به صفحهٔ اصلی
       </Link>
     </main>
