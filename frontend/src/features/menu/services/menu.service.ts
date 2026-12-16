@@ -1,4 +1,5 @@
 import "server-only";
+import demoMenu from "./demo-menu.json";
 import { z } from "zod";
 import { getMenuResponseSchema } from "../schemas/menu.schema";
 const apiErrorBodySchema = z.object({ code: z.string().min(1) });
@@ -13,9 +14,9 @@ export class ApiError extends Error {
   }
 }
 export async function getMenu() {
-  const baseUrl = process.env.API_BASE_URL;
+  const baseUrl = process.env.API_BASE_URL?.trim();
   if (!baseUrl) {
-    throw new Error("API_BASE_URL is missing");
+    return getMenuResponseSchema.parse(demoMenu);
   }
   const url = new URL("/menu", baseUrl);
   let response: Response;
